@@ -1,19 +1,17 @@
 <?php
-require_once("../model/userModel.php");
+require_once __DIR__ . "/../model/loginModel.php";
 
-    function data_test($data)
-    {
-        $data=trim($data);
-        $data=stripslashes($data);
-        $data=htmlspecialchars($data);
-        return $data;
-    }
-
-    $email=$password="";
+    session_start();
 
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
-        $email = data_test($_POST["email"]);
-        $password = data_test($_POST["password"]);
+        // Previous code used $_POST directly and could process missing fields;
+        // it also HTML-escaped passwords, which can change the actual password.
+        $email = isset($_POST["email"]) && is_string($_POST["email"])
+            ? trim($_POST["email"])
+            : "";
+        $password = isset($_POST["password"]) && is_string($_POST["password"])
+            ? $_POST["password"]
+            : "";
 
         if($email==""||$password=="")
             {
@@ -25,17 +23,15 @@ require_once("../model/userModel.php");
                 header("Location:../view/loginForm.php?error=invalidemail");
                 exit();
             }
-        if (strlen($password) < 8) // PHP uses strlen() to get a string's length; . is concatenation, not a length property.
-            {
-                header("Location:../view/loginForm.php?error=invalidpassword");
-                exit();
-            }   
-
-        $userModel=new userModel();
-        $role=$userModel->logincheck($email,$password);
+        $loginModel=new loginModel();
+        $role=$loginModel->logincheck($email,$password);
 
         if($role=="user")
             {
+                // Previous code redirected to the dashboard, but POST data is not
+                // carried across a redirect. Store the login email in the session.
+                $_SESSION["user_email"] = $email;
+                $_SESSION["role"] = "user";
                 header("Location:../view/userDashboard.php");
                 exit();
             }

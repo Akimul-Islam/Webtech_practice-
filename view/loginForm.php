@@ -28,6 +28,10 @@
                 {
                     echo "<span style='color: red;'>Password must be at least 8 characters long</span>";
                 }
+            if($_GET['error']=="invalidcredentials")
+                {
+                    echo "<span style='color: red;'>Invalid email or password</span>";
+                }
         }
 
 ?>
