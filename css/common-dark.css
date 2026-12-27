@@ -1,0 +1,55 @@
+/* Shared dark colors apply the account's theme across dashboard-specific styles. */
+body {
+    color: #f1f5f9;
+    background: #111827;
+}
+
+main,
+form {
+    color: #f1f5f9;
+    background: #1f2937;
+}
+
+input,
+select,
+textarea {
+    color: #f1f5f9;
+    background: #374151;
+    border: 1px solid #6b7280;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #d1d5db;
+}
+
+button {
+    color: #fff;
+    background: #1d4ed8;
+    padding: 10px;
+    border: 0;
+    border-radius: 4px;
+    font: inherit;
+    cursor: pointer;
+}
+
+a {
+    color: #93c5fd;
+}
+
+th {
+    color: #f9fafb;
+    background: #1d4ed8;
+}
+
+td {
+    border-color: #4b5563;
+}
+
+.error-message {
+    color: #fca5a5;
+}
+
+.success-message {
+    color: #86efac;
+}

@@ -26,12 +26,14 @@ require_once __DIR__ . "/../model/loginModel.php";
         $loginModel=new loginModel();
         $role=$loginModel->logincheck($email,$password);
 
+        // Admins previously had no session identity, so theme preferences could not be scoped to their account.
+        if ($role === "user" || $role === "admin") {
+            $_SESSION["user_email"] = $email;
+            $_SESSION["role"] = $role;
+        }
+
         if($role=="user")
             {
-                // Previous code redirected to the dashboard, but POST data is not
-                // carried across a redirect. Store the login email in the session.
-                $_SESSION["user_email"] = $email;
-                $_SESSION["role"] = "user";
                 header("Location:../view/userDashboard.php");
                 exit();
             }

@@ -1,4 +1,15 @@
 <?php
+session_start();
+
+// This page previously had no role check or session identity for an account-specific theme.
+if (!isset($_SESSION["role"]) || $_SESSION["role"] !== "admin") {
+    header("Location: loginForm.php");
+    exit();
+}
+
+require_once __DIR__ . "/../model/themeModel.php";
+$currentTheme = themeModel::getCurrentTheme($_SESSION["user_email"]);
+
 require_once __DIR__ . "/../model/studentDataModel.php";
 
 // The old dashboard rendered $students without querying the database, so it
@@ -12,41 +23,19 @@ $students = $studentDataModel->getAllStudents();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f2f2f2;
-            margin: 0;
-            padding: 32px 16px;
-        }
-        main {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 24px;
-            background: #fff;
-            border-radius: 8px;
-        }
-        .table-container {
-            overflow-x: auto;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-        }
-        th {
-            background: #1769aa;
-            color: #fff;
-        }
-    </style>
+    <link rel="stylesheet" href="../css/adminDashboard.css">
+    <!-- Apply the saved shared theme after page-specific styles so it can override their colors. -->
+    <link rel="stylesheet" href="../css/common-<?= htmlspecialchars($currentTheme, ENT_QUOTES, "UTF-8") ?>.css">
 </head>
 <body>
     <main>
         <h1>Welcome to the Admin Dashboard</h1>
+        <!-- The dashboard previously had no control for changing the signed-in admin's theme. -->
+        <form action="../controller/themeController.php" method="post">
+            <button type="submit" name="theme" value="<?= $currentTheme === "dark" ? "light" : "dark" ?>">
+                Switch to <?= $currentTheme === "dark" ? "light" : "dark" ?> mode
+            </button>
+        </form>
         <h2>Student Records</h2>
         <?php if (isset($_GET["success"])): ?>
             <p role="status">Student details submitted successfully.</p>
