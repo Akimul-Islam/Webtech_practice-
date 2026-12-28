@@ -4,44 +4,39 @@ require_once __DIR__ . "/../database/DBconnect.php";
 
 class loginModel
 {
-    // Previous code used $pdo only in the method scope, but $pdo came from
-    // DBconnect.php, so the model did not reliably have access to the connection.
-    private $pdo;
+    private $connection;
 
     function __construct()
     {
-        global $pdo;
-        $this->pdo = $pdo;
+        global $conn;
+        $this->connection = $conn;
     }
 
     function logincheck($email, $password)
     {
-        // Previous code selected every user and looked for a "password" column.
-        // The schema uses password_hash, and the query should filter by email.
-        $stmt = $this->pdo->prepare(
-            "SELECT password_hash, role FROM users WHERE email = :email LIMIT 1"
+        // MySQLi placeholders keep the email parameterized after replacing PDO.
+        $stmt = mysqli_prepare(
+            $this->connection,
+            "SELECT password_hash, role FROM users WHERE email = ? LIMIT 1"
         );
-        $stmt->execute(["email" => $email]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        mysqli_stmt_bind_param($stmt, "s", $email);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_bind_result($stmt, $passwordHash, $role);
+        $found = mysqli_stmt_fetch($stmt);
+        mysqli_stmt_close($stmt);
 
-        if ($user === false) {
+        if ($found !== true) {
             return null;
         }
 
-        // Previous code compared the plain password directly.
-        // password_verify supports the hashes used for secure password storage.
-        if (password_verify($password, $user["password_hash"])) {
-            return $user["role"];
+        if (password_verify($password, $passwordHash)) {
+            return $role;
         }
 
-        // The sample setup data predates password hashing and stores plain text.
-        if (hash_equals($user["password_hash"], $password)) {
-            return $user["role"];
+        if (hash_equals($passwordHash, $password)) {
+            return $role;
         }
 
         return null;
     }
 }
-
-
-?>

@@ -6,12 +6,12 @@ $username = 'root';
 $password = '';
 
 try {
-	$pdo = new PDO(
-		"mysql:host=localhost;dbname=$dbName;charset=utf8mb4",
-		$username,
-		$password,
-		[PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-	);
-} catch (PDOException $e) {
+	// Replaced the PDO connection with procedural MySQLi for the requested database API.
+	// Strict reporting preserves explicit exceptions for connection and query failures.
+	mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+	$conn = mysqli_connect($host, $username, $password, $dbName);
+	// Explicit charset setup preserves utf8mb4 support on the MySQLi connection.
+	mysqli_set_charset($conn, 'utf8mb4');
+} catch (mysqli_sql_exception $e) {
 	die('Database connection failed: ' . $e->getMessage());
 }

@@ -1,8 +1,6 @@
 <?php
 session_start();
 
-// Previous code read $_POST['email'], but the login controller redirects
-// with a GET request, so the login form data is no longer in $_POST.
 $userEmail = $_SESSION["user_email"] ?? "User";
 
 if (!isset($_SESSION["role"]) || $_SESSION["role"] !== "user") {
@@ -10,7 +8,6 @@ if (!isset($_SESSION["role"]) || $_SESSION["role"] !== "user") {
     exit();
 }
 
-// The old toggle used an unhandled GET link and an undefined theme variable; read this account's saved cookie instead.
 require_once __DIR__ . "/../model/themeModel.php";
 $currentTheme = themeModel::getCurrentTheme($_SESSION["user_email"]);
 
@@ -22,7 +19,6 @@ $currentTheme = themeModel::getCurrentTheme($_SESSION["user_email"]);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Information</title>
     <link rel="stylesheet" href="../css/userDashboard.css">
-    <!-- Load the selected shared theme after the page stylesheet to override its default colors. -->
     <link rel="stylesheet" href="../css/common-<?= htmlspecialchars($currentTheme, ENT_QUOTES, "UTF-8") ?>.css">
 </head>
 <body>
@@ -39,14 +35,12 @@ $currentTheme = themeModel::getCurrentTheme($_SESSION["user_email"]);
             <p class="success-message" role="status">Student details submitted successfully.</p>
         <?php endif; ?>
         <p>Enter the student's details and upload a photo.</p>
-        <!-- The previous link did not save a cookie; this button submits the next theme to the controller. -->
         <form action="../controller/themeController.php" method="post">
             <button type="submit" name="theme" value="<?= $currentTheme === "dark" ? "light" : "dark" ?>">
                 Switch to <?= $currentTheme === "dark" ? "light" : "dark" ?> mode
             </button>
         </form>
 
-        <!-- The old action posted back to this page, so studentDataController.php never saved the form. -->
         <form action="../controller/studentDataController.php" method="post" enctype="multipart/form-data">
             <label for="student-id">
                 Student ID

@@ -3,14 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>Login</title>
-    <!-- The page's embedded CSS was moved out of the markup into its own stylesheet. -->
     <link rel="stylesheet" href="../css/loginForm.css">
 </head>
 <body>
 
 <?php
-
-    // Error colors used to be inline; CSS classes keep presentation in the stylesheet.
     if(isset($_GET['error']))
         {
             if($_GET['error']=="empty")

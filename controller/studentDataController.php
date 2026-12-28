@@ -20,8 +20,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         ? trim($_POST["course"])
         : "";
 
-    // The old controller inserted before checking required fields, so invalid
-    // submissions could reach the database before the redirect.
     if ($student_ID === "" || $full_name === "" || $student_email === "" || $date_of_birth === "" || $course === "") {
         header("Location: ../view/userDashboard.php?error=empty");
         exit();
@@ -34,10 +32,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $studentDataModel = new studentDataModel();
     try {
         $studentDataModel->addStudent($student_ID, $full_name, $student_email, $date_of_birth, $course);
-    } catch (PDOException $exception) {
-        // The schema makes student IDs and emails unique; a repeat submission
-        // previously caused an uncaught duplicate-key exception and HTTP 500.
-        if ((int) ($exception->errorInfo[1] ?? 0) !== 1062) {
+    } catch (mysqli_sql_exception $exception) {
+        // MySQLi exposes duplicate-key error 1062 through mysqli_sql_exception.
+        if ((int) $exception->getCode() !== 1062) {
             throw $exception;
         }
 
@@ -45,8 +42,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
     }
 
-    // The success flag must match the user dashboard, where the form submitter
-    // receives confirmation; exit prevents further output after the redirect.
     header("Location: ../view/userDashboard.php?success=studentadded");
     exit();
 }
